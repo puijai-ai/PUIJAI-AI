@@ -1,0 +1,804 @@
+openapi: 3.1.0
+info:
+  title: PUIJAI Public, LIFF & Mobile Responsive Web Gateway API
+  version: 1.1.0
+  description: >-
+    Canonical HTTP contract for PUIJAI Backend Gateway serving LINE Messaging API
+    webhooks and the PUIJAI Mobile Responsive Web / LIFF client for Thai
+    conversational mental-health risk-signal detection.
+servers:
+  - url: https://api.puijai.example.com
+    description: Production API Gateway (Placeholder URL — set via deployment env)
+  - url: http://localhost:8000
+    description: Local Development Backend
+
+components:
+  securitySchemes:
+    SupabaseBearerJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase Auth access_token minted by POST /api/v1/auth/liff-session
+    LineWebhookSignature:
+      type: apiKey
+      in: header
+      name: X-Line-Signature
+      description: Base64(HMAC-SHA256(LINE_CHANNEL_SECRET, raw_request_body))
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Client-generated UUID scoped by (user_id, endpoint, key_uuid).
+
+  responses:
+    BadRequest:
+      description: Malformed request or validation failure
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Unauthorized:
+      description: Missing, expired, or invalid authentication credential
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Forbidden:
+      description: Mandatory PDPA consent missing or resource access forbidden
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    NotFound:
+      description: Requested resource not found for current user
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    RateLimited:
+      description: Per-user or per-IP rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+
+  schemas:
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message_th, trace_id, retryable]
+          properties:
+            code:
+              type: string
+              examples: [AUTH_INVALID_LIFF_TOKEN, CONSENT_REQUIRED, RATE_LIMITED, VALIDATION_ERROR]
+            message_th:
+              type: string
+              examples: [กรุณายืนยันความยินยอมการใช้ข้อมูลส่วนบุคคลก่อนเริ่มใช้งาน]
+            trace_id:
+              type: string
+              format: uuid
+            retryable:
+              type: boolean
+
+    Profile:
+      type: object
+      additionalProperties: false
+      required: [id, display_name, locale, active_consent_version, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        avatar_url:
+          type: [string, "null"]
+          format: uri
+        locale:
+          type: string
+          default: th-TH
+        active_consent_version:
+          type: [string, "null"]
+        onboarding_completed_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    LiffSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [id_token]
+      properties:
+        id_token:
+          type: string
+          minLength: 32
+          description: Raw LINE OIDC ID token from liff.getIDToken() or LINE Login Web OAuth
+
+    LiffSessionResponse:
+      type: object
+      additionalProperties: false
+      required: [session, profile, requires_consent]
+      properties:
+        session:
+          type: object
+          additionalProperties: false
+          required: [access_token, refresh_token, expires_in, token_type]
+          properties:
+            access_token:
+              type: string
+            refresh_token:
+              type: string
+            expires_in:
+              type: integer
+            token_type:
+              type: string
+              const: bearer
+        profile:
+          $ref: "#/components/schemas/Profile"
+        requires_consent:
+          type: boolean
+
+    ConsentGrantItem:
+      type: object
+      additionalProperties: false
+      required: [purpose_code, is_granted]
+      properties:
+        purpose_code:
+          type: string
+          enum: [core_service, sensitive_ai_processing, research_analytics]
+        is_granted:
+          type: boolean
+
+    ActiveConsentResponse:
+      type: object
+      additionalProperties: false
+      required: [version_code, title_th, body_markdown_th, requires_sensitive_pdpa, current_grants]
+      properties:
+        version_code:
+          type: string
+          examples: [pdpa-2026.1]
+        title_th:
+          type: string
+        body_markdown_th:
+          type: string
+        requires_sensitive_pdpa:
+          type: boolean
+        current_grants:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConsentGrantItem"
+
+    ConsentSubmitRequest:
+      type: object
+      additionalProperties: false
+      required: [version_code, grants]
+      properties:
+        version_code:
+          type: string
+          examples: [pdpa-2026.1]
+        grants:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ConsentGrantItem"
+
+    MessageItem:
+      type: object
+      additionalProperties: false
+      required: [id, role, content_type, created_at]
+      properties:
+        id:
+          type: integer
+          format: int64
+        role:
+          type: string
+          enum: [user, assistant, system]
+        content_type:
+          type: string
+          enum: [text, flex, image, audio, file, postback]
+        content_text:
+          type: [string, "null"]
+        flex_payload:
+          type: [object, "null"]
+        created_at:
+          type: string
+          format: date-time
+
+    CitationItem:
+      type: object
+      additionalProperties: false
+      required: [chunk_id, document_slug, score]
+      properties:
+        chunk_id:
+          type: integer
+          minimum: 1
+        document_slug:
+          type: string
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+
+    RiskAssessmentSummary:
+      type: object
+      additionalProperties: false
+      required: [public_id, risk_level, risk_categories, escalation_action, confidence, assessed_at]
+      properties:
+        public_id:
+          type: string
+          format: uuid
+        risk_level:
+          type: string
+          enum: [none, low, moderate, high, critical]
+        risk_categories:
+          type: array
+          items:
+            type: string
+            enum: [self_harm, suicidal_ideation, severe_distress, hopelessness, isolation, sleep_disruption, other]
+        escalation_action:
+          type: string
+          enum: [none, self_care_guide, check_in_prompt, hotline_1323, emergency_1669, human_handoff]
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        rationale_th:
+          type: [string, "null"]
+        assessed_at:
+          type: string
+          format: date-time
+
+    WellnessCheckinItem:
+      type: object
+      additionalProperties: false
+      required: [public_id, mood_score, stress_score, sleep_quality, recorded_at]
+      properties:
+        public_id:
+          type: string
+          format: uuid
+        mood_score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        stress_score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        sleep_quality:
+          type: integer
+          minimum: 1
+          maximum: 5
+        note_text:
+          type: [string, "null"]
+          maxLength: 2000
+        recorded_at:
+          type: string
+          format: date-time
+
+    WellnessCheckinCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [mood_score, stress_score, sleep_quality]
+      properties:
+        conversation_public_id:
+          type: [string, "null"]
+          format: uuid
+        mood_score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        stress_score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        sleep_quality:
+          type: integer
+          minimum: 1
+          maximum: 5
+        note_text:
+          type: [string, "null"]
+          maxLength: 2000
+        recorded_at:
+          type: string
+          format: date-time
+        notify_line_oa:
+          type: boolean
+          default: false
+
+    ChatMessageCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [content_type, content_text]
+      properties:
+        conversation_public_id:
+          type: [string, "null"]
+          format: uuid
+          description: Optional; if null, Backend creates or resumes the user's active conversation.
+        content_type:
+          type: string
+          enum: [text]
+        content_text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+
+    DataExportStatusResponse:
+      type: object
+      additionalProperties: false
+      required: [export_job_id, status, created_at]
+      properties:
+        export_job_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [preparing, ready, failed, expired]
+        download_url:
+          type: [string, "null"]
+          format: uri
+        expires_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+paths:
+  /health/live:
+    get:
+      summary: Liveness probe
+      operationId: getHealthLive
+      responses:
+        "200":
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+
+  /health/ready:
+    get:
+      summary: Readiness probe checking Supavisor DB and AI Engine connectivity
+      operationId: getHealthReady
+      responses:
+        "200":
+          description: Dependencies ready
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, db, ai_engine]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok, degraded]
+                  db:
+                    type: string
+                    enum: [up, down]
+                  ai_engine:
+                    type: string
+                    enum: [up, down]
+        "503":
+          description: Critical dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /api/v1/webhooks/line:
+    post:
+      summary: Receive LINE Messaging API webhook events
+      operationId: postLineWebhook
+      security:
+        - LineWebhookSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [events]
+              properties:
+                destination:
+                  type: string
+                events:
+                  type: array
+                  items:
+                    type: object
+                    required: [type, timestamp, webhookEventId]
+                    properties:
+                      type:
+                        type: string
+                      timestamp:
+                        type: integer
+                        format: int64
+                      webhookEventId:
+                        type: string
+                      replyToken:
+                        type: string
+                      deliveryContext:
+                        type: object
+                        properties:
+                          isRedelivery:
+                            type: boolean
+                      source:
+                        type: object
+                        properties:
+                          type:
+                            type: string
+                          userId:
+                            type: string
+                      message:
+                        type: object
+      responses:
+        "200":
+          description: Signature verified and new events enqueued
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/auth/liff-session:
+    post:
+      summary: Exchange LINE OIDC ID Token (LIFF or Mobile Web) for a native Supabase session
+      operationId: createLiffSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiffSessionRequest"
+      responses:
+        "200":
+          description: Session minted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiffSessionResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/consents/active:
+    get:
+      summary: Retrieve active PDPA consent notice and the authenticated user's current grants
+      operationId: getActiveConsent
+      security:
+        - SupabaseBearerJWT: []
+      responses:
+        "200":
+          description: Active PDPA version and current user grant flags
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveConsentResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/consents:
+    post:
+      summary: Submit or withdraw PDPA consent choices
+      operationId: submitConsents
+      security:
+        - SupabaseBearerJWT: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsentSubmitRequest"
+      responses:
+        "201":
+          description: Consent ledger entry recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [active_consent_version, actioned_at]
+                properties:
+                  active_consent_version:
+                    type: [string, "null"]
+                  actioned_at:
+                    type: string
+                    format: date-time
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/me/summary:
+    get:
+      summary: Fetch profile, active conversation ID (nullable for brand-new users), recent check-ins, and latest risk summary
+      operationId: getMySummary
+      security:
+        - SupabaseBearerJWT: []
+      parameters:
+        - name: limit_checkins
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        "200":
+          description: Aggregated LIFF/Mobile Web home payload
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [profile, active_conversation_public_id, recent_checkins, latest_risk_assessment]
+                properties:
+                  profile:
+                    $ref: "#/components/schemas/Profile"
+                  active_conversation_public_id:
+                    type: [string, "null"]
+                    format: uuid
+                  recent_checkins:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WellnessCheckinItem"
+                  latest_risk_assessment:
+                    oneOf:
+                      - $ref: "#/components/schemas/RiskAssessmentSummary"
+                      - type: "null"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/v1/conversations/{public_id}/messages:
+    get:
+      summary: Cursor-paginated conversation message history
+      operationId: listConversationMessages
+      security:
+        - SupabaseBearerJWT: []
+      parameters:
+        - name: public_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: before_id
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+      responses:
+        "200":
+          description: Page of messages ordered newest-first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor, has_more]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MessageItem"
+                  next_cursor:
+                    type: [integer, "null"]
+                    format: int64
+                  has_more:
+                    type: boolean
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/chat/messages:
+    post:
+      summary: Send a Thai chat message from LIFF/Mobile Web sharing conversation state with LINE OA
+      operationId: createChatMessage
+      security:
+        - SupabaseBearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageCreateRequest"
+      responses:
+        "201":
+          description: User message stored, risk assessed, and guarded assistant messages returned
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [conversation_public_id, user_message, assistant_messages, risk_assessment, citations]
+                properties:
+                  conversation_public_id:
+                    type: string
+                    format: uuid
+                  user_message:
+                    $ref: "#/components/schemas/MessageItem"
+                  assistant_messages:
+                    type: array
+                    minItems: 1
+                    maxItems: 5
+                    items:
+                      $ref: "#/components/schemas/MessageItem"
+                  risk_assessment:
+                    $ref: "#/components/schemas/RiskAssessmentSummary"
+                  citations:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CitationItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/wellness-checkins:
+    post:
+      summary: Submit a structured mental-wellness check-in via LIFF/Mobile Web and evaluate risk signals
+      description: >-
+        Persists a row in public.wellness_checkins, calls internal AI Engine
+        POST /internal/v1/ai/assess-checkin with checkin_id and recent context,
+        stores the returned assessment in public.risk_assessments linked via
+        source_checkin_id, and optionally delivers line_notification_messages
+        to LINE OA when notify_line_oa is true or risk_level is high/critical.
+      operationId: createWellnessCheckin
+      security:
+        - SupabaseBearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WellnessCheckinCreateRequest"
+      responses:
+        "201":
+          description: Check-in persisted with supportive guidance and risk screening result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [checkin, risk_assessment, ai_insight]
+                properties:
+                  checkin:
+                    $ref: "#/components/schemas/WellnessCheckinItem"
+                  risk_assessment:
+                    $ref: "#/components/schemas/RiskAssessmentSummary"
+                  ai_insight:
+                    type: [string, "null"]
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/me/data-export:
+    post:
+      summary: Queue a PDPA personal data export archive
+      operationId: requestMyDataExport
+      security:
+        - SupabaseBearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "202":
+          description: Export job queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataExportStatusResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/me/data-export/{export_job_id}:
+    get:
+      summary: Poll status and obtain time-limited signed download URL for a PDPA data export
+      operationId: getMyDataExportStatus
+      security:
+        - SupabaseBearerJWT: []
+      parameters:
+        - name: export_job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Current export job state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataExportStatusResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/me/account/erase:
+    post:
+      summary: Execute PDPA Right to Erasure (POST avoids proxy stripping of DELETE bodies)
+      operationId: eraseMyAccount
+      security:
+        - SupabaseBearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirm]
+              properties:
+                confirm:
+                  type: string
+                  const: DELETE
+      responses:
+        "200":
+          description: Sessions revoked, private storage purged, and user rows cascaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted, revoked_sessions]
+                properties:
+                  deleted:
+                    type: boolean
+                    const: true
+                  revoked_sessions:
+                    type: boolean
+                    const: true
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"

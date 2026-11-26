@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://puijai.internal/schemas/internal_ai_contract.schema.json",
+  "title": "PUIJAI Internal Backend-to-AIEngine Contract (v1.2)",
+  "description": "Strict schema governing HMAC-signed internal /internal/v1/ai/respond, /internal/v1/ai/assess-checkin, and /internal/v1/ai/ingest calls between backend/ and ai-engine/.",
+  "$defs": {
+    "RespondRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trace_id", "user_context", "conversation", "inbound"],
+      "properties": {
+        "trace_id": { "type": "string", "format": "uuid" },
+        "user_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["user_id", "locale", "consented_purposes"],
+          "properties": {
+            "user_id": { "type": "string", "format": "uuid" },
+            "locale": { "type": "string", "default": "th-TH" },
+            "consented_purposes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "enum": ["core_service", "sensitive_ai_processing", "research_analytics"]
+              }
+            }
+          }
+        },
+        "conversation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["conversation_id", "summary_memory", "recent_messages", "recent_checkins"],
+          "properties": {
+            "conversation_id": { "type": "integer", "minimum": 1 },
+            "summary_memory": { "type": "string", "maxLength": 2000 },
+            "recent_messages": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["role", "content_type", "content_text"],
+                "properties": {
+                  "role": { "type": "string", "enum": ["user", "assistant", "system"] },
+                  "content_type": { "type": "string", "enum": ["text", "flex", "image", "audio", "file", "postback"] },
+                  "content_text": { "type": ["string", "null"] }
+                }
+              }
+            },
+            "recent_checkins": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["mood_score", "stress_score", "sleep_quality", "recorded_at"],
+                "properties": {
+                  "mood_score": { "type": "integer", "minimum": 1, "maximum": 5 },
+                  "stress_score": { "type": "integer", "minimum": 1, "maximum": 5 },
+                  "sleep_quality": { "type": "integer", "minimum": 1, "maximum": 5 },
+                  "note_text": { "type": ["string", "null"], "maxLength": 2000 },
+                  "recorded_at": { "type": "string", "format": "date-time" }
+                }
+              }
+            }
+          }
+        },
+        "inbound": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["message_id", "channel", "content_type", "content_text", "media_signed_url"],
+          "properties": {
+            "message_id": { "type": "integer", "minimum": 1 },
+            "channel": { "type": "string", "enum": ["line_oa", "liff", "mobile_web"] },
+            "content_type": { "type": "string", "enum": ["text", "image", "audio", "file", "postback"] },
+            "content_text": { "type": ["string", "null"], "maxLength": 5000 },
+            "media_signed_url": { "type": ["string", "null"], "format": "uri" }
+          }
+        }
+      }
+    },
+    "RiskAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["risk_level", "risk_categories", "escalation_action", "confidence", "rationale_th"],
+      "properties": {
+        "risk_level": {
+          "type": "string",
+          "enum": ["none", "low", "moderate", "high", "critical"]
+        },
+        "risk_categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["self_harm", "suicidal_ideation", "severe_distress", "hopelessness", "isolation", "sleep_disruption", "other"]
+          }
+        },
+        "escalation_action": {
+          "type": "string",
+          "enum": ["none", "self_care_guide", "check_in_prompt", "hotline_1323", "emergency_1669", "human_handoff"]
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rationale_th": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "QuickReplyItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "action_type"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "action_type": { "type": "string", "enum": ["message", "uri", "postback"] },
+        "text": { "type": "string", "maxLength": 300 },
+        "uri": { "type": "string", "format": "uri" },
+        "data": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "OutboundMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "enum": ["text", "flex"] },
+        "text": { "type": "string", "maxLength": 5000 },
+        "alt_text": { "type": "string", "maxLength": 400 },
+        "flex_contents": { "type": "object" },
+        "quick_reply_items": {
+          "type": "array",
+          "maxItems": 13,
+          "items": { "$ref": "#/$defs/QuickReplyItem" }
+        }
+      }
+    },
+    "RespondResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_id",
+        "safety_verdict",
+        "intent",
+        "confidence",
+        "risk_assessment",
+        "reply_messages",
+        "citations",
+        "requires_human_handoff",
+        "updated_summary_memory",
+        "metrics"
+      ],
+      "properties": {
+        "trace_id": { "type": "string", "format": "uuid" },
+        "safety_verdict": {
+          "type": "string",
+          "enum": ["pass", "crisis_escalated", "prompt_injection_blocked", "post_guard_rewritten"]
+        },
+        "intent": { "type": "string" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "risk_assessment": { "$ref": "#/$defs/RiskAssessment" },
+        "reply_messages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/OutboundMessage" }
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["chunk_id", "document_slug", "score"],
+            "properties": {
+              "chunk_id": { "type": "integer", "minimum": 1 },
+              "document_slug": { "type": "string" },
+              "score": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        },
+        "requires_human_handoff": { "type": "boolean" },
+        "updated_summary_memory": { "type": ["string", "null"], "maxLength": 2000 },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model_name", "prompt_version", "input_tokens", "output_tokens", "latency_ms"],
+          "properties": {
+            "model_name": { "type": "string" },
+            "prompt_version": { "type": "string" },
+            "input_tokens": { "type": "integer", "minimum": 0 },
+            "output_tokens": { "type": "integer", "minimum": 0 },
+            "latency_ms": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "IngestRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trace_id", "document_slug", "title", "category", "content_markdown", "checksum_sha256"],
+      "properties": {
+        "trace_id": { "type": "string", "format": "uuid" },
+        "document_slug": { "type": "string", "pattern": "^[a-z0-9-]+$", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "source_url": { "type": ["string", "null"], "format": "uri" },
+        "content_markdown": { "type": "string", "minLength": 1 },
+        "checksum_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "publish_immediately": { "type": "boolean", "default": false }
+      }
+    },
+    "IngestResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_id",
+        "document_id",
+        "document_slug",
+        "status",
+        "chunks_written",
+        "embedding_provider",
+        "embedding_model",
+        "embedding_dimensions"
+      ],
+      "properties": {
+        "trace_id": { "type": "string", "format": "uuid" },
+        "document_id": { "type": "integer", "minimum": 1 },
+        "document_slug": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "published", "skipped_unchanged"] },
+        "chunks_written": { "type": "integer", "minimum": 0 },
+        "embedding_provider": { "type": "string", "minLength": 1 },
+        "embedding_model": { "type": "string", "minLength": 1 },
+        "embedding_dimensions": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "AssessCheckinRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trace_id", "user_context", "checkin", "history"],
+      "properties": {
+        "trace_id": { "type": "string", "format": "uuid" },
+        "user_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["user_id", "locale", "consented_purposes"],
+          "properties": {
+            "user_id": { "type": "string", "format": "uuid" },
+            "locale": { "type": "string", "default": "th-TH" },
+            "consented_purposes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "enum": ["core_service", "sensitive_ai_processing", "research_analytics"]
+              }
+            }
+          }
+        },
+        "checkin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "checkin_id",
+            "checkin_public_id",
+            "conversation_id",
+            "mood_score",
+            "stress_score",
+            "sleep_quality",
+            "note_text",
+            "recorded_at"
+          ],
+          "properties": {
+            "checkin_id": { "type": "integer", "minimum": 1 },
+            "checkin_public_id": { "type": "string", "format": "uuid" },
+            "conversation_id": { "type": ["integer", "null"], "minimum": 1 },
+            "mood_score": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "stress_score": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "sleep_quality": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "note_text": { "type": ["string", "null"], "maxLength": 2000 },
+            "recorded_at": { "type": "string", "format": "date-time" }
+          }
+        },
+        "history": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["summary_memory", "recent_messages", "recent_checkins"],
+          "properties": {
+            "summary_memory": { "type": "string", "maxLength": 2000 },
+            "recent_messages": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["role", "content_type", "content_text"],
+                "properties": {
+                  "role": { "type": "string", "enum": ["user", "assistant", "system"] },
+                  "content_type": { "type": "string", "enum": ["text", "flex", "image", "audio", "file", "postback"] },
+                  "content_text": { "type": ["string", "null"] }
+                }
+              }
+            },
+            "recent_checkins": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["mood_score", "stress_score", "sleep_quality", "recorded_at"],
+                "properties": {
+                  "mood_score": { "type": "integer", "minimum": 1, "maximum": 5 },
+                  "stress_score": { "type": "integer", "minimum": 1, "maximum": 5 },
+                  "sleep_quality": { "type": "integer", "minimum": 1, "maximum": 5 },
+                  "note_text": { "type": ["string", "null"], "maxLength": 2000 },
+                  "recorded_at": { "type": "string", "format": "date-time" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "AssessCheckinResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_id",
+        "checkin_id",
+        "safety_verdict",
+        "confidence",
+        "risk_assessment",
+        "ai_insight",
+        "line_notification_messages",
+        "citations",
+        "requires_human_handoff",
+        "metrics"
+      ],
+      "properties": {
+        "trace_id": { "type": "string", "format": "uuid" },
+        "checkin_id": { "type": "integer", "minimum": 1 },
+        "safety_verdict": {
+          "type": "string",
+          "enum": ["pass", "crisis_escalated", "prompt_injection_blocked", "post_guard_rewritten"]
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "risk_assessment": { "$ref": "#/$defs/RiskAssessment" },
+        "ai_insight": { "type": ["string", "null"], "maxLength": 2000 },
+        "line_notification_messages": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/OutboundMessage" }
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["chunk_id", "document_slug", "score"],
+            "properties": {
+              "chunk_id": { "type": "integer", "minimum": 1 },
+              "document_slug": { "type": "string" },
+              "score": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        },
+        "requires_human_handoff": { "type": "boolean" },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model_name", "prompt_version", "input_tokens", "output_tokens", "latency_ms"],
+          "properties": {
+            "model_name": { "type": "string" },
+            "prompt_version": { "type": "string" },
+            "input_tokens": { "type": "integer", "minimum": 0 },
+            "output_tokens": { "type": "integer", "minimum": 0 },
+            "latency_ms": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Python (backend/ & ai-engine/ & tests/)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js (frontend/)
+node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# Playwright & E2E artifacts
+test-results/
+playwright-report/
+blob-report/
+
+# Supabase local temp
+database/.branches/
+database/.temp/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
