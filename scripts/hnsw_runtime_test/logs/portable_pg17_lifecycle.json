@@ -1,0 +1,10 @@
+{
+  "c_free_gb_before": 1.219,
+  "c_free_gb_after": 1.218,
+  "e_free_gb_before": 51.503,
+  "e_free_gb_after": 51.503,
+  "postgres_version": "postgres (PostgreSQL) 17.4",
+  "psql_version": "psql (PostgreSQL) 17.4",
+  "server_stopped": true,
+  "benchmark_exit_code": 0
+}

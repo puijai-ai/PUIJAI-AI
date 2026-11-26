@@ -211,3 +211,4 @@ if __name__ == "__main__":
     rep = run_preflight()
     print((LOGS_DIR / "env_preflight_probe.log").read_text(encoding="utf-8"))
     sys.exit(0 if rep["ready_for_live_postgres"] else 2)
+

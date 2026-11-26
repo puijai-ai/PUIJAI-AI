@@ -32,6 +32,8 @@ create schema if not exists private;
 create extension if not exists vector with schema extensions;
 create extension if not exists pg_trgm with schema extensions;
 
+set search_path = public, extensions;
+
 select extname, extversion, n.nspname as schema_name
 from pg_extension e
 inner join pg_namespace n on n.oid = e.extnamespace
@@ -126,7 +128,7 @@ returns table (
 language sql
 stable
 security invoker
-set search_path = 'extensions, pg_catalog'
+set search_path = extensions, pg_catalog
 as $$
   with published_docs as (
     select id, slug, title
@@ -235,7 +237,7 @@ returns extensions.halfvec(1024)
 language sql
 volatile
 as $$
-  with raw as (
+  with raw as materialized (
     select
       d,
       (
@@ -438,3 +440,4 @@ select
 from per_query_recall
 group by mode, ef_search
 order by ef_search asc;
+

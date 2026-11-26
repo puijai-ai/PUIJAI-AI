@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-26T13:36:10.692102+00:00",
+  "timestamp_utc": "2026-11-26T13:59:48.754383+00:00",
   "host": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.14.0",
@@ -7,15 +7,15 @@
   },
   "memory": {
     "total_phys_gb": 15.31,
-    "available_phys_mb": 5064.5,
+    "available_phys_mb": 5093.1,
     "total_commit_mb": 16852.5,
-    "free_commit_mb": 1677.5
+    "free_commit_mb": 727.7
   },
   "disks": {
     "C": {
       "total_gb": 231.18,
-      "used_gb": 229.93,
-      "free_gb": 1.25
+      "used_gb": 229.97,
+      "free_gb": 1.22
     },
     "D": {
       "total_gb": 187.46,
@@ -24,16 +24,16 @@
     },
     "E": {
       "total_gb": 56.68,
-      "used_gb": 4.75,
-      "free_gb": 51.93
+      "used_gb": 5.22,
+      "free_gb": 51.46
     }
   },
   "cli_binaries": {
-    "postgres": "MISSING",
-    "psql": "MISSING",
-    "pg_ctl": "MISSING",
-    "initdb": "MISSING",
-    "pg_config": "MISSING",
+    "postgres": "E:\\PUIJAI-AI\\.cache\\pg17_portable\\pgsql\\bin\\postgres.EXE",
+    "psql": "E:\\PUIJAI-AI\\.cache\\pg17_portable\\pgsql\\bin\\psql.EXE",
+    "pg_ctl": "E:\\PUIJAI-AI\\.cache\\pg17_portable\\pgsql\\bin\\pg_ctl.EXE",
+    "initdb": "E:\\PUIJAI-AI\\.cache\\pg17_portable\\pgsql\\bin\\initdb.EXE",
+    "pg_config": "E:\\PUIJAI-AI\\.cache\\pg17_portable\\pgsql\\bin\\pg_config.EXE",
     "docker": "MISSING",
     "podman": "MISSING",
     "supabase": "MISSING",
@@ -57,16 +57,12 @@
       "on_c_drive": "True"
     }
   ],
-  "test_database_url_configured": false,
+  "test_database_url_configured": true,
   "test_database_url_safety": {
-    "safe": false,
-    "detail": "TEST_DATABASE_URL is NOT_SET."
+    "safe": true,
+    "detail": "Safe localhost isolated target (127.0.0.1/puijai_hnsw_test)."
   },
-  "ready_for_live_postgres": false,
-  "status": "BLOCKED",
-  "blockers": [
-    "PostgreSQL client/server (`psql`, `postgres`, `initdb`) and Python drivers (`psycopg`, `psycopg2`, `asyncpg`) are all MISSING.",
-    "No local PostgreSQL 17 engine (`postgres`) and no container engine (`docker`, `podman`) available on host.",
-    "CRITICAL DISK CONSTRAINT ON DRIVE C:: Only 1.25 GB free (< 12 GB safe threshold for default Docker Desktop / C:-backed WSL 2 VHDX expansion). Existing WSL distros reside on C:."
-  ]
+  "ready_for_live_postgres": true,
+  "status": "READY",
+  "blockers": []
 }

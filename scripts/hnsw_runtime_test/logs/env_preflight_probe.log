@@ -1,13 +1,9 @@
-=== PUIJAI HNSW RUNTIME ENVIRONMENT PREFLIGHT (2026-11-26T13:36:10.692102+00:00) ===
-OVERALL PREFLIGHT STATUS : BLOCKED
+=== PUIJAI HNSW RUNTIME ENVIRONMENT PREFLIGHT (2026-11-26T13:59:48.754383+00:00) ===
+OVERALL PREFLIGHT STATUS : READY
 OS / Python              : Windows-11-10.0.26300-SP0 | Python 3.14.0 | 12 logical cores
-Memory                   : Total=15.31 GB | AvailPhys=5064.5 MB | FreeCommit=1677.5 MB
-Disks                    : C: 1.25 GB free (229.93 GB used) | D: 8.15 GB free (179.31 GB used) | E: 51.93 GB free (4.75 GB used)
-CLI Binaries             : postgres=MISSING, psql=MISSING, pg_ctl=MISSING, initdb=MISSING, pg_config=MISSING, docker=MISSING, podman=MISSING, supabase=MISSING, wsl=C:\WINDOWS\system32\wsl.EXE
+Memory                   : Total=15.31 GB | AvailPhys=5093.1 MB | FreeCommit=727.7 MB
+Disks                    : C: 1.22 GB free (229.97 GB used) | D: 8.15 GB free (179.31 GB used) | E: 51.46 GB free (5.22 GB used)
+CLI Binaries             : postgres=E:\PUIJAI-AI\.cache\pg17_portable\pgsql\bin\postgres.EXE, psql=E:\PUIJAI-AI\.cache\pg17_portable\pgsql\bin\psql.EXE, pg_ctl=E:\PUIJAI-AI\.cache\pg17_portable\pgsql\bin\pg_ctl.EXE, initdb=E:\PUIJAI-AI\.cache\pg17_portable\pgsql\bin\initdb.EXE, pg_config=E:\PUIJAI-AI\.cache\pg17_portable\pgsql\bin\pg_config.EXE, docker=MISSING, podman=MISSING, supabase=MISSING, wsl=C:\WINDOWS\system32\wsl.EXE
 Python DB Drivers        : psycopg=MISSING, psycopg2=MISSING, asyncpg=MISSING, pgvector=MISSING
 WSL Distros              : PCMClawUbuntu@C:\ProgramData\PCManager\WslClaw, podman-machine-default@C:\Users\USER\.local\share\containers\podman\machine\wsl\wsldist\podman-machine-default
-TEST_DATABASE_URL Safety : TEST_DATABASE_URL is NOT_SET.
-BLOCKERS DETECTED:
-  [1] PostgreSQL client/server (`psql`, `postgres`, `initdb`) and Python drivers (`psycopg`, `psycopg2`, `asyncpg`) are all MISSING.
-  [2] No local PostgreSQL 17 engine (`postgres`) and no container engine (`docker`, `podman`) available on host.
-  [3] CRITICAL DISK CONSTRAINT ON DRIVE C:: Only 1.25 GB free (< 12 GB safe threshold for default Docker Desktop / C:-backed WSL 2 VHDX expansion). Existing WSL distros reside on C:.
+TEST_DATABASE_URL Safety : Safe localhost isolated target (127.0.0.1/puijai_hnsw_test).

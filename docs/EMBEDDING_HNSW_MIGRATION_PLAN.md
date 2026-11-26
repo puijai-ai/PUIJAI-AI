@@ -87,7 +87,7 @@ returns table (
 language sql
 stable
 security invoker
-set search_path = 'extensions, pg_catalog'
+set search_path = extensions, pg_catalog
 as $$
   with published_docs as (
     select id, slug, title
@@ -206,9 +206,10 @@ Once an isolated PostgreSQL 17 + `pgvector` test instance is provisioned (`Path 
 3. Measure exact vs. HNSW ANN `Recall@10` across `hnsw.ef_search IN (40, 80, 120)` (require ANN-vs-Exact `Recall@10 >= 0.98`).
 4. Capture real `pg_relation_size('private.knowledge_chunks')` and `pg_relation_size('private.knowledge_chunks_embedding_hnsw_1024_idx')`.
 
-| Live DB HNSW Check | Current Status | Reason |
+| Live DB HNSW Check | Current Status | Evidence / Reason |
 | :--- | :---: | :--- |
-| `EXPLAIN (ANALYZE, BUFFERS)` Index Scan proof | `UNVERIFIED (NOT RUN)` | No PostgreSQL / Docker environment available on host (`C:` `< 0.2 GB` free) |
-| ANN vs. Exact KNN `Recall@10` on Postgres | `UNVERIFIED (NOT RUN)` | Pending isolated DB provisioning & user approval of `0005` |
-| Measured `pg_relation_size` of HNSW index | `UNVERIFIED (NOT RUN)` | Pending isolated DB provisioning & user approval of `0005` |
+| `EXPLAIN (ANALYZE, BUFFERS)` Index Scan proof | **`VERIFIED (ISOLATED PG 17.4 TEST DB)`** | Verified `Index Scan using knowledge_chunks_embedding_hnsw_1024_idx` (`0.749 ms`, `378` buffers vs `75.633 ms` Seq Scan on `10,000` synthetic rows) — see [HNSW_RUNTIME_TEST_RESULTS.md](file:///e:/PUIJAI-AI/docs/HNSW_RUNTIME_TEST_RESULTS.md) |
+| ANN vs. Exact KNN `Recall@10` on Postgres | **`VERIFIED (ISOLATED PG 17.4 TEST DB)`** | Measured `Recall@5 = 0.9867`, `Recall@10 = 0.9833`, `P95 = 0.405–0.665 ms` (`ef_search = 40/80/120`) on `PostgreSQL 17.4` + `pgvector 0.8.7` |
+| Measured `pg_relation_size` of HNSW index | **`VERIFIED (ISOLATED PG 17.4 TEST DB)`** | `27,320,320 bytes` (`26.05 MiB` / `26 MB`) for `10,000` `halfvec(1024)` rows (`total_relation_size = 71.23 MiB`) |
+| Production `0005_vector_hnsw_index.sql` & Full Supabase `pgTAP` | **`UNVERIFIED (LOCKED)`** | `0005` intentionally **NOT CREATED** pending `AI-01` & User Production Approval; full Supabase `pgTAP` RLS awaits Docker/Supabase test stack |
 
