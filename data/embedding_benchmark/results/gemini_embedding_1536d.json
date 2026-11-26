@@ -1,0 +1,24 @@
+{
+  "timestamp_utc": "2026-11-26T08:23:47.821052+00:00",
+  "host": {
+    "python": "3.14.0",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu_count_logical": 12,
+    "ram_total_gb": 15.31
+  },
+  "dataset": {
+    "corpus_count": 40,
+    "query_count": 30,
+    "provenance": "synthetic_authored_retrieval_corpus_no_real_user_data"
+  },
+  "provider": {
+    "provider_key": "gemini_embedding_1536d",
+    "display_name": "Google gemini-embedding-001 (1536d)",
+    "model_id": "gemini-embedding-001",
+    "expected_dimension": 1536,
+    "pricing_usd_per_1m_tokens": null,
+    "pricing_source_note": "Check live Google AI / Vertex billing tier prior to production cost sign-off"
+  },
+  "status": "SKIPPED_MISSING_API_KEY",
+  "error": "GEMINI_API_KEY / GOOGLE_API_KEY is not configured in environment."
+}

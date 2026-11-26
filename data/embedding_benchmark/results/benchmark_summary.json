@@ -1,0 +1,126 @@
+{
+  "generated_at_utc": "2026-11-26T08:23:50.527494+00:00",
+  "providers_tested": 5,
+  "results": [
+    {
+      "timestamp_utc": "2026-11-26T08:21:34.355307+00:00",
+      "host": {
+        "python": "3.14.0",
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu_count_logical": 12,
+        "ram_total_gb": 15.31
+      },
+      "dataset": {
+        "corpus_count": 40,
+        "query_count": 30,
+        "provenance": "synthetic_authored_retrieval_corpus_no_real_user_data"
+      },
+      "provider": {
+        "provider_key": "bge_m3_onnx_int8",
+        "display_name": "BAAI/bge-m3 (ONNX INT8)",
+        "model_id": "Xenova/bge-m3 (onnx/model_int8.onnx)",
+        "expected_dimension": 1024,
+        "pricing_usd_per_1m_tokens": 0.0,
+        "pricing_source_note": "Self-hosted open-source ONNX INT8 (compute/RAM cost only; $0 API token fee)"
+      },
+      "status": "FAILED_RUNTIME",
+      "error": "MemoryError: "
+    },
+    {
+      "timestamp_utc": "2026-11-26T08:22:37.980203+00:00",
+      "host": {
+        "python": "3.14.0",
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu_count_logical": 12,
+        "ram_total_gb": 15.31
+      },
+      "dataset": {
+        "corpus_count": 40,
+        "query_count": 30,
+        "provenance": "synthetic_authored_retrieval_corpus_no_real_user_data"
+      },
+      "provider": {
+        "provider_key": "bge_m3_fp32",
+        "display_name": "BAAI/bge-m3 (PyTorch FP32)",
+        "model_id": "BAAI/bge-m3",
+        "expected_dimension": 1024,
+        "pricing_usd_per_1m_tokens": 0.0,
+        "pricing_source_note": "Self-hosted open-source (compute/RAM cost only; $0 API token fee)"
+      },
+      "status": "FAILED_RUNTIME",
+      "error": "OSError: Can't load the model for 'BAAI/bge-m3'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'BAAI/bge-m3' is the correct path to a directory containing a file named pytorch_model.bin."
+    },
+    {
+      "timestamp_utc": "2026-11-26T08:23:47.821052+00:00",
+      "host": {
+        "python": "3.14.0",
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu_count_logical": 12,
+        "ram_total_gb": 15.31
+      },
+      "dataset": {
+        "corpus_count": 40,
+        "query_count": 30,
+        "provenance": "synthetic_authored_retrieval_corpus_no_real_user_data"
+      },
+      "provider": {
+        "provider_key": "gemini_embedding_1536d",
+        "display_name": "Google gemini-embedding-001 (1536d)",
+        "model_id": "gemini-embedding-001",
+        "expected_dimension": 1536,
+        "pricing_usd_per_1m_tokens": null,
+        "pricing_source_note": "Check live Google AI / Vertex billing tier prior to production cost sign-off"
+      },
+      "status": "SKIPPED_MISSING_API_KEY",
+      "error": "GEMINI_API_KEY / GOOGLE_API_KEY is not configured in environment."
+    },
+    {
+      "timestamp_utc": "2026-11-26T08:23:48.884396+00:00",
+      "host": {
+        "python": "3.14.0",
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu_count_logical": 12,
+        "ram_total_gb": 15.31
+      },
+      "dataset": {
+        "corpus_count": 40,
+        "query_count": 30,
+        "provenance": "synthetic_authored_retrieval_corpus_no_real_user_data"
+      },
+      "provider": {
+        "provider_key": "openai_text_embedding_3_large_1536d",
+        "display_name": "OpenAI text-embedding-3-large (1536d)",
+        "model_id": "text-embedding-3-large",
+        "expected_dimension": 1536,
+        "pricing_usd_per_1m_tokens": 0.13,
+        "pricing_source_note": "Verified OpenAI API pricing: $0.13 per 1M input tokens"
+      },
+      "status": "SKIPPED_MISSING_API_KEY",
+      "error": "OPENAI_API_KEY is not configured in environment."
+    },
+    {
+      "timestamp_utc": "2026-11-26T08:23:49.948366+00:00",
+      "host": {
+        "python": "3.14.0",
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu_count_logical": 12,
+        "ram_total_gb": 15.31
+      },
+      "dataset": {
+        "corpus_count": 40,
+        "query_count": 30,
+        "provenance": "synthetic_authored_retrieval_corpus_no_real_user_data"
+      },
+      "provider": {
+        "provider_key": "cohere_embed_v4_1536d",
+        "display_name": "Cohere embed-v4.0 (1536d)",
+        "model_id": "embed-v4.0",
+        "expected_dimension": 1536,
+        "pricing_usd_per_1m_tokens": null,
+        "pricing_source_note": "Verify active Cohere v4 production pricing prior to production cost sign-off"
+      },
+      "status": "SKIPPED_MISSING_API_KEY",
+      "error": "COHERE_API_KEY is not configured in environment."
+    }
+  ]
+}

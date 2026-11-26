@@ -31,6 +31,10 @@ blob-report/
 database/.branches/
 database/.temp/
 
+# Benchmark local caches & isolated dependencies (keep model weights out of Git)
+.cache/
+.bench-deps/
+
 # OS / Editor
 .DS_Store
 Thumbs.db

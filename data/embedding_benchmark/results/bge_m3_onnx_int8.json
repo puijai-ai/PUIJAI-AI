@@ -1,0 +1,73 @@
+{
+  "timestamp_utc": "2026-11-26T12:32:21.656526+00:00",
+  "host": {
+    "python": "3.14.0",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu_count_logical": 12,
+    "ram_total_gb": 15.31
+  },
+  "dataset": {
+    "corpus_count": 40,
+    "query_count": 30,
+    "provenance": "synthetic_authored_retrieval_corpus_no_real_user_data"
+  },
+  "provider": {
+    "provider_key": "bge_m3_onnx_int8",
+    "display_name": "BAAI/bge-m3 (ONNX INT8, batch_size=1)",
+    "model_id": "Xenova/bge-m3 (onnx/model_int8.onnx)",
+    "expected_dimension": 1024,
+    "pricing_usd_per_1m_tokens": 0.0,
+    "pricing_source_note": "Self-hosted open-source ONNX INT8 ($0 API token fee; compute/RAM only)"
+  },
+  "status": "SUCCESS",
+  "actual_dimension": 1024,
+  "metrics": {
+    "dense": {
+      "recall_at_5": 0.8556,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 0.9461
+    },
+    "hybrid_rrf": {
+      "recall_at_5": 0.8278,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 0.9426
+    }
+  },
+  "latency": {
+    "model_load_ms": 2088.22,
+    "corpus_embed_total_ms": 4741.04,
+    "corpus_embed_per_doc_ms": 118.53,
+    "query_embed": {
+      "p50_ms": 68.85,
+      "p95_ms": 102.37,
+      "p99_ms": 121.34,
+      "mean_ms": 71.24
+    },
+    "hybrid_end_to_end": {
+      "p50_ms": 70.52,
+      "p95_ms": 103.7,
+      "p99_ms": 122.75,
+      "mean_ms": 72.67
+    }
+  },
+  "memory": {
+    "baseline_rss_mb": 115.95,
+    "peak_rss_mb": 499.84,
+    "delta_rss_mb": 383.89
+  },
+  "storage_calculated": {
+    "halfvec_bytes_per_chunk": 2056,
+    "halfvec_10k_chunks_mb": 19.61,
+    "halfvec_100k_chunks_mb": 196.08,
+    "vector_f32_bytes_per_chunk": 4104,
+    "pgvector_halfvec_hnsw_compatible": true,
+    "pgvector_vector_f32_hnsw_compatible": true
+  },
+  "cost_estimate": {
+    "pricing_usd_per_1m_tokens": 0.0,
+    "est_corpus_tokens": 3906,
+    "est_100k_queries_tokens": 3504000,
+    "est_cost_100k_queries_usd": 0.0,
+    "note": "Self-hosted open-source ONNX INT8 ($0 API token fee; compute/RAM only)"
+  }
+}
