@@ -55,3 +55,4 @@ All performance figures below come strictly from the verified live benchmark run
 Before changing status to `APPROVED` or creating `database/migrations/0005_vector_hnsw_index.sql`, `AI-01` (PM) and the User must confirm:
 1. Whether to accept **`BAAI/bge-m3` (`1,024d`, `bge_m3_onnx_int8` primary CPU runtime)** based on the verified local benchmark, **OR** supply API keys (`GEMINI_API_KEY` / `OPENAI_API_KEY` / `COHERE_API_KEY`) to execute the remaining external API benchmarks first.
 2. Whether to authorize creation of `database/migrations/0005_vector_hnsw_index.sql` (`extensions.halfvec(1024)` + `halfvec_cosine_ops`) once the isolated PostgreSQL 17 test environment (`Path A` on Drive `E:` or `Path B` isolated test project) is ready.
+

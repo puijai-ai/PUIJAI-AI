@@ -84,3 +84,4 @@ Hybrid Retrieval mirrors `0003_hybrid_rag_functions.sql` (`pythainlp` `newmm` + 
 - **Blocked / Unverified (`[UNVERIFIED — BLOCKED]`):**
   - Live retrieval accuracy and network latency of `gemini-embedding-001`, `text-embedding-3-large`, and `embed-v4.0` (`BLOCKED_MISSING_API_KEY`).
   - Live PostgreSQL 17 `pgvector` HNSW `EXPLAIN (ANALYZE, BUFFERS)`, ANN-vs-Exact recall, and `pg_relation_size()` (`BLOCKED_NO_LOCAL_POSTGRES_DOCKER` — Drive `C:` has `< 0.20 GB` free; `0005_vector_hnsw_index.sql` intentionally **NOT CREATED** per governance rules).
+

@@ -1,0 +1,12 @@
+=== PUIJAI POSTGRESQL 17 HNSW RUNTIME TEST LOG (2026-11-26T13:36:10.750372+00:00) ===
+EXECUTION_STATUS: BLOCKED (NOT EXECUTED ON LIVE POSTGRESQL 17)
+REASON: Host environment failed mandatory pre-execution readiness check.
+ZERO runtime numbers or EXPLAIN ANALYZE outputs have been fabricated.
+
+VERIFIED BLOCKERS:
+  [1] PostgreSQL client/server (`psql`, `postgres`, `initdb`) and Python drivers (`psycopg`, `psycopg2`, `asyncpg`) are all MISSING.
+  [2] No local PostgreSQL 17 engine (`postgres`) and no container engine (`docker`, `podman`) available on host.
+  [3] CRITICAL DISK CONSTRAINT ON DRIVE C:: Only 1.25 GB free (< 12 GB safe threshold for default Docker Desktop / C:-backed WSL 2 VHDX expansion). Existing WSL distros reside on C:.
+
+QUEUED SQL SCRIPT (READY FOR EXECUTION ONCE UNBLOCKED): E:\PUIJAI-AI\scripts\hnsw_runtime_test\sql\01_isolated_hnsw_setup_and_verify.sql
+--- SQL execution halted cleanly per Governance Rule: Stop & report BLOCKED ---

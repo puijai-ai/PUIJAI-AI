@@ -1,0 +1,81 @@
+{
+  "timestamp_utc": "2026-11-26T13:36:10.750592+00:00",
+  "status": "BLOCKED",
+  "live_postgres_executed": false,
+  "hnsw_index_scan_verified_at_runtime": false,
+  "synthetic_records_inserted": 0,
+  "preflight": {
+    "timestamp_utc": "2026-11-26T13:36:10.692102+00:00",
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.14.0",
+      "cpu_logical_cores": 12
+    },
+    "memory": {
+      "total_phys_gb": 15.31,
+      "available_phys_mb": 5064.5,
+      "total_commit_mb": 16852.5,
+      "free_commit_mb": 1677.5
+    },
+    "disks": {
+      "C": {
+        "total_gb": 231.18,
+        "used_gb": 229.93,
+        "free_gb": 1.25
+      },
+      "D": {
+        "total_gb": 187.46,
+        "used_gb": 179.31,
+        "free_gb": 8.15
+      },
+      "E": {
+        "total_gb": 56.68,
+        "used_gb": 4.75,
+        "free_gb": 51.93
+      }
+    },
+    "cli_binaries": {
+      "postgres": "MISSING",
+      "psql": "MISSING",
+      "pg_ctl": "MISSING",
+      "initdb": "MISSING",
+      "pg_config": "MISSING",
+      "docker": "MISSING",
+      "podman": "MISSING",
+      "supabase": "MISSING",
+      "wsl": "C:\\WINDOWS\\system32\\wsl.EXE"
+    },
+    "python_db_drivers": {
+      "psycopg": "MISSING",
+      "psycopg2": "MISSING",
+      "asyncpg": "MISSING",
+      "pgvector": "MISSING"
+    },
+    "wsl_distros": [
+      {
+        "distro": "PCMClawUbuntu",
+        "base_path": "C:\\ProgramData\\PCManager\\WslClaw",
+        "on_c_drive": "True"
+      },
+      {
+        "distro": "podman-machine-default",
+        "base_path": "C:\\Users\\USER\\.local\\share\\containers\\podman\\machine\\wsl\\wsldist\\podman-machine-default",
+        "on_c_drive": "True"
+      }
+    ],
+    "test_database_url_configured": false,
+    "test_database_url_safety": {
+      "safe": false,
+      "detail": "TEST_DATABASE_URL is NOT_SET."
+    },
+    "ready_for_live_postgres": false,
+    "status": "BLOCKED",
+    "blockers": [
+      "PostgreSQL client/server (`psql`, `postgres`, `initdb`) and Python drivers (`psycopg`, `psycopg2`, `asyncpg`) are all MISSING.",
+      "No local PostgreSQL 17 engine (`postgres`) and no container engine (`docker`, `podman`) available on host.",
+      "CRITICAL DISK CONSTRAINT ON DRIVE C:: Only 1.25 GB free (< 12 GB safe threshold for default Docker Desktop / C:-backed WSL 2 VHDX expansion). Existing WSL distros reside on C:."
+    ]
+  },
+  "sql_script_path": "E:\\PUIJAI-AI\\scripts\\hnsw_runtime_test\\sql\\01_isolated_hnsw_setup_and_verify.sql",
+  "raw_log_path": "E:\\PUIJAI-AI\\scripts\\hnsw_runtime_test\\logs\\raw_sql_and_explain.log"
+}

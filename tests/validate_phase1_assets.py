@@ -123,6 +123,7 @@ def check_phase1_guardrails(errors: list[str]) -> str:
         ROOT / "docs" / "EMBEDDING_BENCHMARK_RESULTS.md",
         ROOT / "docs" / "EMBEDDING_PROVIDER_DECISION.md",
         ROOT / "docs" / "EMBEDDING_HNSW_MIGRATION_PLAN.md",
+        ROOT / "docs" / "HNSW_RUNTIME_TEST_RESULTS.md",
         ROOT / "docs" / "DB_TESTING_AND_ENV_READINESS_PLAN.md",
         ROOT / "docs" / "LOCAL_SUPABASE_DOCKER_RUNBOOK.md",
         ROOT / "docs" / "reviews" / "PRINCIPAL_REVIEW_AI03_PHASE1.md",
