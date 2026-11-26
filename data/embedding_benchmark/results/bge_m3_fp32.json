@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-26T08:22:37.980203+00:00",
+  "timestamp_utc": "2026-11-26T13:22:08.838170+00:00",
   "host": {
     "python": "3.14.0",
     "os": "Windows-11-10.0.26300-SP0",
@@ -13,12 +13,61 @@
   },
   "provider": {
     "provider_key": "bge_m3_fp32",
-    "display_name": "BAAI/bge-m3 (PyTorch FP32)",
-    "model_id": "BAAI/bge-m3",
+    "display_name": "BAAI/bge-m3 (Official FP32 Weights, batch_size=1)",
+    "model_id": "BAAI/bge-m3 (onnx/model.onnx + model.onnx_data)",
     "expected_dimension": 1024,
     "pricing_usd_per_1m_tokens": 0.0,
-    "pricing_source_note": "Self-hosted open-source (compute/RAM cost only; $0 API token fee)"
+    "pricing_source_note": "Self-hosted open-source official FP32 ($0 API token fee; compute/RAM only)"
   },
-  "status": "FAILED_RUNTIME",
-  "error": "OSError: Can't load the model for 'BAAI/bge-m3'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'BAAI/bge-m3' is the correct path to a directory containing a file named pytorch_model.bin."
+  "status": "SUCCESS",
+  "actual_dimension": 1024,
+  "metrics": {
+    "dense": {
+      "recall_at_5": 0.8556,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 0.9471
+    },
+    "hybrid_rrf": {
+      "recall_at_5": 0.8111,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 0.9385
+    }
+  },
+  "latency": {
+    "model_load_ms": 814.69,
+    "corpus_embed_total_ms": 9553.66,
+    "corpus_embed_per_doc_ms": 238.84,
+    "query_embed": {
+      "p50_ms": 134.08,
+      "p95_ms": 196.94,
+      "p99_ms": 219.24,
+      "mean_ms": 143.61
+    },
+    "hybrid_end_to_end": {
+      "p50_ms": 135.44,
+      "p95_ms": 198.5,
+      "p99_ms": 220.82,
+      "mean_ms": 145.05
+    }
+  },
+  "memory": {
+    "baseline_rss_mb": 116.21,
+    "peak_rss_mb": 1358.32,
+    "delta_rss_mb": 1242.11
+  },
+  "storage_calculated": {
+    "halfvec_bytes_per_chunk": 2056,
+    "halfvec_10k_chunks_mb": 19.61,
+    "halfvec_100k_chunks_mb": 196.08,
+    "vector_f32_bytes_per_chunk": 4104,
+    "pgvector_halfvec_hnsw_compatible": true,
+    "pgvector_vector_f32_hnsw_compatible": true
+  },
+  "cost_estimate": {
+    "pricing_usd_per_1m_tokens": 0.0,
+    "est_corpus_tokens": 3906,
+    "est_100k_queries_tokens": 3504000,
+    "est_cost_100k_queries_usd": 0.0,
+    "note": "Self-hosted open-source official FP32 ($0 API token fee; compute/RAM only)"
+  }
 }

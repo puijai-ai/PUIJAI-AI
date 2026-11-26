@@ -186,11 +186,14 @@ grant execute on function private.match_knowledge_chunks(text, text, extensions.
 
 ---
 
-## 3. HNSW Parameter Tuning & Storage Projection (`1,024` Dimensions)
+## 3. HNSW Parameter Tuning, Benchmark Alignment & Storage Projection (`1,024` Dimensions)
 
+- **Verified Benchmark Alignment (`[VERIFIED: benchmark_summary.json]`):**
+  - Both `bge_m3_onnx_int8` (`Xenova/bge-m3` INT8) and `bge_m3_fp32` (`BAAI/bge-m3` Official FP32) were executed live on `2026-11-26` and confirmed `actual_dimension = 1024` (`L2-normalized float32` output, `pgvector_halfvec_hnsw_compatible = true`).
+  - Casting L2-normalized `1,024d` embeddings to `extensions.halfvec(1024)` with `extensions.halfvec_cosine_ops` matches the exact `actual_dimension` and cosine distance (`<=>`) metric verified in `scripts/embedding_benchmark/run_single_provider.py`.
 - **`m = 16`, `ef_construction = 64`:** Default high-recall sweet spot for `1k–100k` mental-health knowledge chunks; runtime `SET LOCAL hnsw.ef_search = 80;` can raise ANN recall vs. exact KNN above `0.99` if needed.
 - **Projected Size (`[CALCULATED THEORETICAL]` — Pending Live DB Measurement):**
-  - Raw `halfvec(1024)` tuple payload: `2,056 bytes` (`~2.01 KB/chunk`)
+  - Raw `halfvec(1024)` tuple payload: `2,056 bytes` (`~2.01 KB/chunk`, `19.61 MB` per `10,000` chunks, `196.08 MB` per `100,000` chunks)
   - HNSW graph links (`m = 16`, ~`2 * m * 8` bytes + page/header overhead): `~0.5–0.9 KB/chunk` + vector copy in index pages (`~2.1 KB/chunk`) → total index size `~28–35 MB` per `10,000` chunks.
 
 ---

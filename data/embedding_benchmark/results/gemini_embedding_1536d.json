@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-26T08:23:47.821052+00:00",
+  "timestamp_utc": "2026-11-26T13:22:25.330394+00:00",
   "host": {
     "python": "3.14.0",
     "os": "Windows-11-10.0.26300-SP0",
@@ -17,8 +17,8 @@
     "model_id": "gemini-embedding-001",
     "expected_dimension": 1536,
     "pricing_usd_per_1m_tokens": null,
-    "pricing_source_note": "Check live Google AI / Vertex billing tier prior to production cost sign-off"
+    "pricing_source_note": "BLOCKED_NO_KEY: Verify Google AI / Vertex billing tier when key is supplied"
   },
-  "status": "SKIPPED_MISSING_API_KEY",
-  "error": "GEMINI_API_KEY / GOOGLE_API_KEY is not configured in environment."
+  "status": "BLOCKED_MISSING_API_KEY",
+  "error": "GEMINI_API_KEY and GOOGLE_API_KEY are NOT_SET in environment."
 }

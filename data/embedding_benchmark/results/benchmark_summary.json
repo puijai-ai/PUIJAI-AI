@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "2026-11-26T08:23:50.527494+00:00",
-  "providers_tested": 5,
+  "generated_at_utc": "2026-11-26T13:22:30.100447+00:00",
+  "providers_tested": 6,
   "results": [
     {
-      "timestamp_utc": "2026-11-26T08:21:34.355307+00:00",
+      "timestamp_utc": "2026-11-26T12:32:21.656526+00:00",
       "host": {
         "python": "3.14.0",
         "os": "Windows-11-10.0.26300-SP0",
@@ -17,17 +17,66 @@
       },
       "provider": {
         "provider_key": "bge_m3_onnx_int8",
-        "display_name": "BAAI/bge-m3 (ONNX INT8)",
+        "display_name": "BAAI/bge-m3 (ONNX INT8, batch_size=1)",
         "model_id": "Xenova/bge-m3 (onnx/model_int8.onnx)",
         "expected_dimension": 1024,
         "pricing_usd_per_1m_tokens": 0.0,
-        "pricing_source_note": "Self-hosted open-source ONNX INT8 (compute/RAM cost only; $0 API token fee)"
+        "pricing_source_note": "Self-hosted open-source ONNX INT8 ($0 API token fee; compute/RAM only)"
       },
-      "status": "FAILED_RUNTIME",
-      "error": "MemoryError: "
+      "status": "SUCCESS",
+      "actual_dimension": 1024,
+      "metrics": {
+        "dense": {
+          "recall_at_5": 0.8556,
+          "mrr_at_10": 1.0,
+          "ndcg_at_10": 0.9461
+        },
+        "hybrid_rrf": {
+          "recall_at_5": 0.8278,
+          "mrr_at_10": 1.0,
+          "ndcg_at_10": 0.9426
+        }
+      },
+      "latency": {
+        "model_load_ms": 2088.22,
+        "corpus_embed_total_ms": 4741.04,
+        "corpus_embed_per_doc_ms": 118.53,
+        "query_embed": {
+          "p50_ms": 68.85,
+          "p95_ms": 102.37,
+          "p99_ms": 121.34,
+          "mean_ms": 71.24
+        },
+        "hybrid_end_to_end": {
+          "p50_ms": 70.52,
+          "p95_ms": 103.7,
+          "p99_ms": 122.75,
+          "mean_ms": 72.67
+        }
+      },
+      "memory": {
+        "baseline_rss_mb": 115.95,
+        "peak_rss_mb": 499.84,
+        "delta_rss_mb": 383.89
+      },
+      "storage_calculated": {
+        "halfvec_bytes_per_chunk": 2056,
+        "halfvec_10k_chunks_mb": 19.61,
+        "halfvec_100k_chunks_mb": 196.08,
+        "vector_f32_bytes_per_chunk": 4104,
+        "pgvector_halfvec_hnsw_compatible": true,
+        "pgvector_vector_f32_hnsw_compatible": true
+      },
+      "cost_estimate": {
+        "pricing_usd_per_1m_tokens": 0.0,
+        "est_corpus_tokens": 3906,
+        "est_100k_queries_tokens": 3504000,
+        "est_cost_100k_queries_usd": 0.0,
+        "note": "Self-hosted open-source ONNX INT8 ($0 API token fee; compute/RAM only)"
+      }
     },
     {
-      "timestamp_utc": "2026-11-26T08:22:37.980203+00:00",
+      "timestamp_utc": "2026-11-26T13:22:08.838170+00:00",
       "host": {
         "python": "3.14.0",
         "os": "Windows-11-10.0.26300-SP0",
@@ -41,17 +90,66 @@
       },
       "provider": {
         "provider_key": "bge_m3_fp32",
-        "display_name": "BAAI/bge-m3 (PyTorch FP32)",
-        "model_id": "BAAI/bge-m3",
+        "display_name": "BAAI/bge-m3 (Official FP32 Weights, batch_size=1)",
+        "model_id": "BAAI/bge-m3 (onnx/model.onnx + model.onnx_data)",
         "expected_dimension": 1024,
         "pricing_usd_per_1m_tokens": 0.0,
-        "pricing_source_note": "Self-hosted open-source (compute/RAM cost only; $0 API token fee)"
+        "pricing_source_note": "Self-hosted open-source official FP32 ($0 API token fee; compute/RAM only)"
       },
-      "status": "FAILED_RUNTIME",
-      "error": "OSError: Can't load the model for 'BAAI/bge-m3'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'BAAI/bge-m3' is the correct path to a directory containing a file named pytorch_model.bin."
+      "status": "SUCCESS",
+      "actual_dimension": 1024,
+      "metrics": {
+        "dense": {
+          "recall_at_5": 0.8556,
+          "mrr_at_10": 1.0,
+          "ndcg_at_10": 0.9471
+        },
+        "hybrid_rrf": {
+          "recall_at_5": 0.8111,
+          "mrr_at_10": 1.0,
+          "ndcg_at_10": 0.9385
+        }
+      },
+      "latency": {
+        "model_load_ms": 814.69,
+        "corpus_embed_total_ms": 9553.66,
+        "corpus_embed_per_doc_ms": 238.84,
+        "query_embed": {
+          "p50_ms": 134.08,
+          "p95_ms": 196.94,
+          "p99_ms": 219.24,
+          "mean_ms": 143.61
+        },
+        "hybrid_end_to_end": {
+          "p50_ms": 135.44,
+          "p95_ms": 198.5,
+          "p99_ms": 220.82,
+          "mean_ms": 145.05
+        }
+      },
+      "memory": {
+        "baseline_rss_mb": 116.21,
+        "peak_rss_mb": 1358.32,
+        "delta_rss_mb": 1242.11
+      },
+      "storage_calculated": {
+        "halfvec_bytes_per_chunk": 2056,
+        "halfvec_10k_chunks_mb": 19.61,
+        "halfvec_100k_chunks_mb": 196.08,
+        "vector_f32_bytes_per_chunk": 4104,
+        "pgvector_halfvec_hnsw_compatible": true,
+        "pgvector_vector_f32_hnsw_compatible": true
+      },
+      "cost_estimate": {
+        "pricing_usd_per_1m_tokens": 0.0,
+        "est_corpus_tokens": 3906,
+        "est_100k_queries_tokens": 3504000,
+        "est_cost_100k_queries_usd": 0.0,
+        "note": "Self-hosted open-source official FP32 ($0 API token fee; compute/RAM only)"
+      }
     },
     {
-      "timestamp_utc": "2026-11-26T08:23:47.821052+00:00",
+      "timestamp_utc": "2026-11-26T13:22:25.330394+00:00",
       "host": {
         "python": "3.14.0",
         "os": "Windows-11-10.0.26300-SP0",
@@ -69,13 +167,37 @@
         "model_id": "gemini-embedding-001",
         "expected_dimension": 1536,
         "pricing_usd_per_1m_tokens": null,
-        "pricing_source_note": "Check live Google AI / Vertex billing tier prior to production cost sign-off"
+        "pricing_source_note": "BLOCKED_NO_KEY: Verify Google AI / Vertex billing tier when key is supplied"
       },
-      "status": "SKIPPED_MISSING_API_KEY",
-      "error": "GEMINI_API_KEY / GOOGLE_API_KEY is not configured in environment."
+      "status": "BLOCKED_MISSING_API_KEY",
+      "error": "GEMINI_API_KEY and GOOGLE_API_KEY are NOT_SET in environment."
     },
     {
-      "timestamp_utc": "2026-11-26T08:23:48.884396+00:00",
+      "timestamp_utc": "2026-11-26T13:22:26.880670+00:00",
+      "host": {
+        "python": "3.14.0",
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu_count_logical": 12,
+        "ram_total_gb": 15.31
+      },
+      "dataset": {
+        "corpus_count": 40,
+        "query_count": 30,
+        "provenance": "synthetic_authored_retrieval_corpus_no_real_user_data"
+      },
+      "provider": {
+        "provider_key": "gemini_embedding_3072d",
+        "display_name": "Google gemini-embedding-001 (3072d)",
+        "model_id": "gemini-embedding-001",
+        "expected_dimension": 3072,
+        "pricing_usd_per_1m_tokens": null,
+        "pricing_source_note": "BLOCKED_NO_KEY: Verify Google AI / Vertex billing tier when key is supplied"
+      },
+      "status": "BLOCKED_MISSING_API_KEY",
+      "error": "GEMINI_API_KEY and GOOGLE_API_KEY are NOT_SET in environment."
+    },
+    {
+      "timestamp_utc": "2026-11-26T13:22:28.245000+00:00",
       "host": {
         "python": "3.14.0",
         "os": "Windows-11-10.0.26300-SP0",
@@ -95,11 +217,11 @@
         "pricing_usd_per_1m_tokens": 0.13,
         "pricing_source_note": "Verified OpenAI API pricing: $0.13 per 1M input tokens"
       },
-      "status": "SKIPPED_MISSING_API_KEY",
-      "error": "OPENAI_API_KEY is not configured in environment."
+      "status": "BLOCKED_MISSING_API_KEY",
+      "error": "OPENAI_API_KEY is NOT_SET in environment."
     },
     {
-      "timestamp_utc": "2026-11-26T08:23:49.948366+00:00",
+      "timestamp_utc": "2026-11-26T13:22:29.369433+00:00",
       "host": {
         "python": "3.14.0",
         "os": "Windows-11-10.0.26300-SP0",
@@ -117,10 +239,10 @@
         "model_id": "embed-v4.0",
         "expected_dimension": 1536,
         "pricing_usd_per_1m_tokens": null,
-        "pricing_source_note": "Verify active Cohere v4 production pricing prior to production cost sign-off"
+        "pricing_source_note": "BLOCKED_NO_KEY: Verify Cohere v4 pricing when key is supplied"
       },
-      "status": "SKIPPED_MISSING_API_KEY",
-      "error": "COHERE_API_KEY is not configured in environment."
+      "status": "BLOCKED_MISSING_API_KEY",
+      "error": "COHERE_API_KEY is NOT_SET in environment."
     }
   ]
 }

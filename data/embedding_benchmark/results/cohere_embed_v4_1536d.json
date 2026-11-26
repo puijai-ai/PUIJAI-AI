@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-26T08:23:49.948366+00:00",
+  "timestamp_utc": "2026-11-26T13:22:29.369433+00:00",
   "host": {
     "python": "3.14.0",
     "os": "Windows-11-10.0.26300-SP0",
@@ -17,8 +17,8 @@
     "model_id": "embed-v4.0",
     "expected_dimension": 1536,
     "pricing_usd_per_1m_tokens": null,
-    "pricing_source_note": "Verify active Cohere v4 production pricing prior to production cost sign-off"
+    "pricing_source_note": "BLOCKED_NO_KEY: Verify Cohere v4 pricing when key is supplied"
   },
-  "status": "SKIPPED_MISSING_API_KEY",
-  "error": "COHERE_API_KEY is not configured in environment."
+  "status": "BLOCKED_MISSING_API_KEY",
+  "error": "COHERE_API_KEY is NOT_SET in environment."
 }

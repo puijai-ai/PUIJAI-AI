@@ -28,14 +28,42 @@ CHUNK_SIZE = 64 * 1024 * 1024  # 64 MiB
 MAX_WORKERS = 6
 
 
+SUB_CHUNK_SIZE = 8 * 1024 * 1024  # 8 MiB atomic resume step (~35s per step)
+
+
 def download_chunk(url: str, idx: int, start: int, end: int, part_path: Path) -> int:
     expected_len = end - start + 1
     if part_path.exists() and part_path.stat().st_size == expected_len:
         return expected_len
 
+    partial_path = part_path.with_suffix(".partial")
+    for stale in part_path.parent.glob(f"{part_path.stem}.tail*"):
+        stale.unlink(missing_ok=True)
+
+    old_attempt = part_path.with_suffix(".attempt1")
+    if not partial_path.exists() and old_attempt.exists():
+        if 0 < old_attempt.stat().st_size <= expected_len:
+            old_attempt.replace(partial_path)
+        else:
+            old_attempt.unlink(missing_ok=True)
+
     hf_token = os.environ.get("HF_TOKEN")
-    for attempt in range(1, 5):
-        part_tmp = part_path.with_suffix(f".attempt{attempt}")
+    failures = 0
+    while True:
+        already = partial_path.stat().st_size if partial_path.exists() else 0
+        if already == expected_len:
+            partial_path.replace(part_path)
+            return expected_len
+        if already > expected_len:
+            partial_path.unlink(missing_ok=True)
+            already = 0
+
+        sub_start = start + already
+        sub_end = min(sub_start + SUB_CHUNK_SIZE - 1, end)
+        sub_expected = sub_end - sub_start + 1
+        tail_tmp = part_path.with_suffix(".tail")
+        tail_tmp.unlink(missing_ok=True)
+
         cmd = [
             "curl.exe",
             "-sS",
@@ -43,28 +71,38 @@ def download_chunk(url: str, idx: int, start: int, end: int, part_path: Path) ->
             "--ssl-no-revoke",
             "--fail",
             "--retry",
-            "4",
+            "3",
             "--retry-delay",
             "2",
             "--max-time",
-            "900",
+            "300",
             "-r",
-            f"{start}-{end}",
+            f"{sub_start}-{sub_end}",
             "-o",
-            str(part_tmp),
+            str(tail_tmp),
         ]
         if hf_token:
             cmd.extend(["-H", f"Authorization: Bearer {hf_token}"])
         cmd.append(url)
 
         proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
-        if proc.returncode == 0 and part_tmp.exists() and part_tmp.stat().st_size == expected_len:
-            part_tmp.replace(part_path)
-            return expected_len
-        part_tmp.unlink(missing_ok=True)
-        time.sleep(2 * attempt)
-
-    raise RuntimeError(f"Chunk {idx} ({start}-{end}) failed after 4 attempts.")
+        if proc.returncode == 0 and tail_tmp.exists() and tail_tmp.stat().st_size == sub_expected:
+            with partial_path.open("ab") as out_f, tail_tmp.open("rb") as in_f:
+                while True:
+                    buf = in_f.read(4 * 1024 * 1024)
+                    if not buf:
+                        break
+                    out_f.write(buf)
+            tail_tmp.unlink(missing_ok=True)
+            failures = 0
+        else:
+            tail_tmp.unlink(missing_ok=True)
+            failures += 1
+            if failures >= 6:
+                raise RuntimeError(
+                    f"Chunk {idx} sub-range ({sub_start}-{sub_end}) failed after 6 attempts."
+                )
+            time.sleep(2 * failures)
 
 
 def ensure_fp32_artifacts() -> Path:

@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-26T08:23:48.884396+00:00",
+  "timestamp_utc": "2026-11-26T13:22:28.245000+00:00",
   "host": {
     "python": "3.14.0",
     "os": "Windows-11-10.0.26300-SP0",
@@ -19,6 +19,6 @@
     "pricing_usd_per_1m_tokens": 0.13,
     "pricing_source_note": "Verified OpenAI API pricing: $0.13 per 1M input tokens"
   },
-  "status": "SKIPPED_MISSING_API_KEY",
-  "error": "OPENAI_API_KEY is not configured in environment."
+  "status": "BLOCKED_MISSING_API_KEY",
+  "error": "OPENAI_API_KEY is NOT_SET in environment."
 }
